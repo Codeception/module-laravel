@@ -10,6 +10,19 @@ jobs:
       matrix:
         php: [8.2, 8.3, 8.4]
         laravel: [10, 11, 12]
+        include:
+          # Laravel 10 and 11 have open security advisories, which Composer blocks by default
+          - laravel: 10
+            symfony: '^6.4'
+            advisories-block: '0'
+          - laravel: 11
+            symfony: '^7.0'
+            advisories-block: '0'
+          - laravel: 12
+            symfony: '^7.0'
+
+    env:
+      COMPOSER_POLICY_ADVISORIES_BLOCK: ${{ matrix.advisories-block || '1' }}
 
     steps:
       - name: Checkout code
@@ -51,7 +64,7 @@ jobs:
 
       - name: Install dependencies
         run: |
-          composer require symfony/console:^6.0 || ^7.0 --no-update
+          composer require "symfony/browser-kit:${{ matrix.symfony }}" "symfony/console:${{ matrix.symfony }}" --no-update
           composer require codeception/module-asserts="3.*" --no-update
           composer update --prefer-dist --no-progress --no-dev
 
